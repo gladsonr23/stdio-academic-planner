@@ -21,6 +21,7 @@ export function PaletteSwitcher() {
   const { theme, mode, effectiveMode, setTheme, setMode, previewTheme, shuffle, reset } = useTheme()
   const [open, setOpen] = useState(false)
   const [toast, setToast] = useState('')
+  const [undoState, setUndoState] = useState<{ theme: PaletteId; mode: ThemeMode } | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
@@ -32,10 +33,10 @@ export function PaletteSwitcher() {
     supportsHover.current = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   }, [])
 
-  const announce = (message: string) => {
+  const announce = (message: string, duration = 2200) => {
     setToast(message)
     window.clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(''), 2200)
+    toastTimer.current = window.setTimeout(() => { setToast(''); setUndoState(null) }, duration)
   }
 
   const close = useCallback((restoreFocus = false) => {
@@ -88,10 +89,20 @@ export function PaletteSwitcher() {
   const origin = () => paletteOrigin(triggerRef.current)
   const choose = (id: PaletteId) => {
     previewTheme(null)
+    setUndoState({ theme, mode })
     setTheme(id, origin())
-    announce(`Palette: ${palettes[id].name}`)
+    announce(`Palette: ${palettes[id].name}`, 4000)
     setOpen(false)
     triggerRef.current?.focus()
+  }
+
+  const undoPalette = () => {
+    if (!undoState) return
+    previewTheme(null)
+    setTheme(undoState.theme, origin())
+    setMode(undoState.mode)
+    setUndoState(null)
+    announce('Palette restored')
   }
 
   const changeByArrow = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -167,6 +178,6 @@ export function PaletteSwitcher() {
         <div className="palette-footer"><button type="button" className="palette-shuffle" onClick={runShuffle}><Dices size={15}/> Shuffle</button><button type="button" className="palette-reset" onClick={runReset}>Reset</button></div>
       </div>
     </>}
-    <div className="palette-toast" role="status" aria-live="polite">{toast}</div>
+    <div className={`palette-toast${undoState ? ' has-undo' : ''}`} role="status" aria-live="polite"><span>{toast}</span>{undoState && <button type="button" onClick={undoPalette}>Undo</button>}</div>
   </div>
 }

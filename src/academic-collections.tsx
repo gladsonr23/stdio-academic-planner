@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, Clock3, FileText, FlaskConical, Search } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, Clock3, FileText, FlaskConical, LayoutGrid, List, Search } from 'lucide-react'
 import './academic-collections.css'
 import './resource-status.css'
 
@@ -54,13 +54,24 @@ function useNeonDocuments(subjectCode: string | undefined, type: 'question_bank'
 
 function SemesterPicker({ onChange }: { onChange: (semester: number) => void }) {
   const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
-  return <section className="semester-landing"><div className="semester-landing-heading"><div><p className="eyebrow">YOUR COURSE MATERIAL</p><h2>Choose your <span className="marker-word">semester</span></h2></div><span>Semester III is available now</span></div><div className="semester-grid">{Array.from({ length: 8 }, (_, index) => index + 1).map(number =>
+  const [layout, setLayout] = useState<'grid' | 'list'>(() => {
+    try { return localStorage.getItem('stdio.semester-layout') === 'list' ? 'list' : 'grid' } catch { return 'grid' }
+  })
+  useEffect(() => { try { localStorage.setItem('stdio.semester-layout', layout) } catch { /* Keep the current choice for this session. */ } }, [layout])
+  return <section className="semester-landing"><div className="semester-landing-heading"><div><p className="eyebrow">YOUR COURSE MATERIAL</p><h2>Choose your <span className="marker-word">semester</span></h2></div><span>Semester III is available now</span><ViewToggle layout={layout} onChange={setLayout}/></div><div className={`semester-grid${layout === 'list' ? ' semester-grid-list' : ''}`}>{Array.from({ length: 8 }, (_, index) => index + 1).map(number =>
     <button onClick={() => onChange(number)} key={number} className={`semester-card ${number === 3 ? 'semester-available' : [1, 2, 4].includes(number) ? 'semester-coming' : 'semester-not-beta'}`} aria-label={`Open Semester ${roman[number - 1]}`} title={number > 4 ? 'Coming in a later release' : undefined}>
       <span className="semester-card-top"><b className="semester-number">{String(number).padStart(2, '0')}</b><i className="semester-icon">{number === 3 ? <BookOpen size={22}/> : number < 5 ? <Clock3 size={19}/> : <FlaskConical size={19}/>}</i></span>
       <strong>Semester {roman[number - 1]}</strong><small>{number === 3 ? '5 subjects' : number < 5 ? 'Coming soon' : 'Not in beta'}</small>
       <span className="semester-card-footer"><span>{number === 3 ? 'Explore subjects' : number < 5 ? 'Soon' : 'Not in beta'}</span><i>{number === 3 ? <ArrowUpRight size={16}/> : number < 5 ? <Clock3 size={14}/> : <FlaskConical size={14}/>}</i></span>
       <span className="semester-status">{number === 3 ? 'LIVE' : number < 5 ? 'SOON' : 'NOT IN BETA'}</span>
     </button>)}</div></section>
+}
+
+function ViewToggle({ layout, onChange }: { layout: 'grid' | 'list'; onChange: (layout: 'grid' | 'list') => void }) {
+  return <div className="semester-view-toggle" role="group" aria-label="Semester display">
+    <button type="button" aria-label="Grid view" aria-pressed={layout === 'grid'} className={layout === 'grid' ? 'selected' : ''} onClick={() => onChange('grid')}><LayoutGrid size={17}/></button>
+    <button type="button" aria-label="List view" aria-pressed={layout === 'list'} className={layout === 'list' ? 'selected' : ''} onClick={() => onChange('list')}><List size={17}/></button>
+  </div>
 }
 
 function ComingSoon({ semester, content }: { semester: number; content: string }) {
