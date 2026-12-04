@@ -3,8 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4efe6" />
+    <meta name="theme-color" content="#F3F1EA" />
     <title>STDiO Academic Planner</title>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const themes = ['forest', 'terracotta', 'graphite', 'teal', 'burgundy'];
+        try {
+          const theme = localStorage.getItem('stdio.theme');
+          let mode = localStorage.getItem('stdio.mode');
+          if (mode !== 'light' && mode !== 'dark' && mode !== 'system') {
+            const legacy = localStorage.getItem('stdio-theme');
+            mode = legacy === 'light' || legacy === 'dark' ? legacy : 'system';
+          }
+          root.dataset.theme = themes.includes(theme) ? theme : 'forest';
+          root.dataset.mode = mode === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : mode;
+        } catch {
+          root.dataset.theme = 'forest';
+          root.dataset.mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

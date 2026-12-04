@@ -1,5 +1,5 @@
 .resource-empty {
-  background: rgba(251, 249, 245, .45);
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
   border: 1px dashed var(--border);
   border-radius: 9px;
   padding: 52px 24px;
