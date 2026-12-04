@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, BookOpen, FileText, Info, Maximize2, MessageSquareText, Minimize2, Minus, RotateCw, Send, Sparkles } from 'lucide-react'
+import { ArrowLeft, BookOpen, FileText, Info, Maximize2, MessageSquareText, Minimize2, Minus, Send, Sparkles } from 'lucide-react'
 import type { AcademicDocument, AcademicSubject } from './academic-collections'
 import { StdioLogo } from './stdio-logo'
 import { AnswerContent } from './answer-content'
+import { StdioPdfReader } from './stdio-pdf-reader'
 import './stdio-viewer.css'
 
 type Source = { id: string; page: number; excerpt: string }
@@ -21,7 +22,6 @@ const starterQuestions = [
 ]
 
 export function StdioViewer({ document, subject, category, onBack }: Props) {
-  const [reload, setReload] = useState(0)
   const [pdfPage, setPdfPage] = useState<number | null>(null)
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
@@ -91,11 +91,7 @@ export function StdioViewer({ document, subject, category, onBack }: Props) {
 
     <div className={`stdio-viewer-layout${chatMaximized ? ' chat-maximized' : ''}${chatMinimized ? ' chat-minimized' : ''}`}>
       <div className="stdio-pdf-pane">
-        <div className="stdio-pdf-toolbar">
-          <div><FileText size={16} /><span title={document.file_name}>{document.file_name}</span></div>
-          <button onClick={() => setReload(value => value + 1)} aria-label="Reload PDF" title="Reload PDF"><RotateCw size={16} /></button>
-        </div>
-        <iframe key={reload} className="stdio-pdf-frame" src={`/api/file?id=${encodeURIComponent(document.id)}${pdfPage ? `#page=${pdfPage}` : ''}`} title={`${document.title} PDF`} />
+        <StdioPdfReader documentId={document.id} title={document.title} fileName={document.file_name} jumpToPage={pdfPage} />
         <p className="stdio-pdf-hint">Select a source below to jump to that page. You can also copy a passage and ask about it.</p>
       </div>
 

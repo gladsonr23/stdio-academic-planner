@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Check, Dices, Monitor, Moon, Sun } from 'lucide-react'
 import { palettes, paletteIds } from './lib/palettes'
 import type { PaletteId, ThemeMode } from './lib/palettes'
@@ -45,7 +45,7 @@ export function PaletteSwitcher() {
   }, [previewTheme])
 
   useEffect(() => {
-    const onShortcut = (event: KeyboardEvent) => {
+    const onShortcut = (event: globalThis.KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       const editing = target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')
       if (!editing && event.key.toLowerCase() === 'p' && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -94,7 +94,7 @@ export function PaletteSwitcher() {
     triggerRef.current?.focus()
   }
 
-  const changeByArrow = (event: KeyboardEvent<HTMLDivElement>) => {
+  const changeByArrow = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(event.key)) return
     const current = optionRefs.current.indexOf(document.activeElement as HTMLButtonElement)
     if (current < 0) return

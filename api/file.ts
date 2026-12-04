@@ -15,7 +15,9 @@ export async function GET(request: Request) {
       return Response.json({ error: 'Neon Storage is not fully configured' }, { status: 500 })
     }
 
-    const documentId = new URL(request.url).searchParams.get('id')
+    const requestUrl = new URL(request.url)
+    const documentId = requestUrl.searchParams.get('id')
+    const stream = requestUrl.searchParams.get('stream') === '1'
     if (!documentId) return Response.json({ error: 'Document id is required' }, { status: 400 })
 
     const sql = neon(databaseUrl)
@@ -34,6 +36,19 @@ export async function GET(request: Request) {
       forcePathStyle: true,
       credentials: { accessKeyId, secretAccessKey },
     })
+    if (stream) {
+      const object = await storage.send(new GetObjectCommand({ Bucket: bucket, Key: String(document.storage_key) }))
+      if (!object.Body) return Response.json({ error: 'The stored PDF is empty' }, { status: 404 })
+      const safeName = String(document.file_name).replace(/[\r\n"\\]/g, '_')
+      const headers = new Headers({
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `inline; filename="${safeName}"`,
+        'Cache-Control': 'private, max-age=60',
+        'X-Content-Type-Options': 'nosniff',
+      })
+      if (object.ContentLength !== undefined) headers.set('Content-Length', String(object.ContentLength))
+      return new Response(object.Body.transformToWebStream(), { status: 200, headers })
+    }
     const signedUrl = await getSignedUrl(storage, new GetObjectCommand({
       Bucket: bucket,
       Key: String(document.storage_key),
